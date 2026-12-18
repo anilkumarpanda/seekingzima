@@ -5,9 +5,10 @@ import LabCard from '../components/LabCard.astro';
 import ThoughtList from '../components/ThoughtList.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { getCollection } from 'astro:content';
+import { isListed } from '../lib/visibility.mjs';
 
 const newest = (a: {data: {date: Date}}, b: {data: {date: Date}}) => b.data.date.getTime() - a.data.date.getTime();
-const projects = (await getCollection('lab')).sort(newest).slice(0, 4);
+const projects = (await getCollection('lab', entry => isListed(`/lab/${entry.id}`))).sort(newest).slice(0, 4);
 ---
 <BaseLayout title="Seeking Zima — Anilkumar Panda, AI-Native Builder" description="Anilkumar Panda is an AI-native builder in Amsterdam, the Netherlands. Explore his projects, experiments and writing on building with AI.">
   <div class="wrap">

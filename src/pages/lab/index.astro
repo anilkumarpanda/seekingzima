@@ -3,8 +3,9 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LabCard from '../../components/LabCard.astro';
 import { getCollection } from 'astro:content';
+import { isListed } from '../../lib/visibility.mjs';
 
-const allLab = (await getCollection('lab')).sort(
+const allLab = (await getCollection('lab', entry => isListed(`/lab/${entry.id}`))).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 ---

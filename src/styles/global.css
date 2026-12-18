@@ -73,6 +73,9 @@ section + section:not(#writing) { margin-top: 96px }
 .entry p, .project p { color: var(--color-ink-muted); font-size: 16px; max-width: 66ch }
 .open { font-size: 26px; font-weight: 400; float: right }
 .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 32px }
+@media (min-width: 1000px) {
+  .projects:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr) }
+}
 .project-print { aspect-ratio: 2.1; margin-bottom: 20px }
 .thought { grid-template-columns: 21% 1fr; align-items: baseline }
 .thought p { font-size: clamp(18px,1.6vw,22px); max-width: 58ch; letter-spacing: -.02em }
