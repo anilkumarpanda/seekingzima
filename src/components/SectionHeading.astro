@@ -1,11 +1,11 @@
 ---
 interface Props {
-  title: 'Writing' | 'Lab' | 'Notes' | 'Now' | 'About';
+  title: 'Writing' | 'Lab' | 'Thoughts' | 'Now' | 'About';
   href?: string;
   description?: string;
 }
 const { title, href, description } = Astro.props;
-const japanese = {Writing: '執筆', Lab: '実験室', Notes: '手帳', Now: '近況', About: '自己紹介'};
+const japanese = {Writing: '執筆', Lab: '実験室', Thoughts: '思索', Now: '近況', About: '自己紹介'};
 const Heading = href ? 'h2' : 'h1';
 ---
 <header class:list={['section-title', { 'page-title': !href }]}>

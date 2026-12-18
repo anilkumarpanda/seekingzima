@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WritingCard from '../components/WritingCard.astro';
 import LabCard from '../components/LabCard.astro';
-import NoteCard from '../components/NoteCard.astro';
+import ThoughtList from '../components/ThoughtList.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { getCollection } from 'astro:content';
 import { getReadingTime } from '../lib/readingTime';
@@ -10,16 +10,15 @@ import { getReadingTime } from '../lib/readingTime';
 const newest = (a: {data: {date: Date}}, b: {data: {date: Date}}) => b.data.date.getTime() - a.data.date.getTime();
 const writing = (await getCollection('writing')).sort(newest).slice(0, 4);
 const projects = (await getCollection('lab')).sort(newest).slice(0, 4);
-const notes = (await getCollection('notes')).sort(newest).slice(0, 4);
 ---
-<BaseLayout title="Anilkumar Panda — Seeking Zima" description="Anilkumar Panda on machine learning, building products with AI and systems thinking. Based in Weesp, Netherlands.">
+<BaseLayout title="Anilkumar Panda — AI-Native Builder — Seeking Zima" description="Anilkumar Panda is an AI-native builder in Weesp, Netherlands. Explore his projects, experiments and writing on building with AI.">
   <div class="wrap">
     <section class="hero">
       <div class="intro">
-        <p class="role">Principal Data Scientist <span>/</span> Builder</p>
+        <p class="role">AI-Native Builder</p>
         <h1>Anilkumar <br />Panda<span>.</span></h1>
-        <p class="bio">I write about machine learning, building products with AI, and the overlap between systems thinking and creative work.</p>
-        <a class="more" href="/about">About me <span>↗</span></a>
+        <p class="bio">I build tools with AI to make sense of everyday things, from the groceries I buy to the articles I read. I write about what works and what breaks.</p>
+        <a class="more" href="/lab">Explore my projects <span>↗</span></a>
       </div>
       <figure class="poster">
         <img src="/images/tokyo-toji.webp" width="1254" height="1254" fetchpriority="high" alt="A pale winter sun sets behind Mount Fuji and Tokyo Tower above layers of magenta and plum rooftops." />
@@ -41,8 +40,8 @@ const notes = (await getCollection('notes')).sort(newest).slice(0, 4);
       </div>
     </section>
     <section>
-      <SectionHeading title="Notes" href="/notes" />
-      {notes.map(note => <NoteCard date={note.data.date} body={note.body || ''} />)}
+      <SectionHeading title="Thoughts" href="/thoughts" />
+      <ThoughtList limit={4} />
     </section>
   </div>
 </BaseLayout>

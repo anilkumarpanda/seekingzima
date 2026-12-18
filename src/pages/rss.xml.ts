@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: 'Seeking Zima — Anilkumar Panda',
-    description: 'Writing about ML, building products with AI, and systems thinking.',
+    description: 'Anilkumar Panda, an AI-native builder, writes about building products with AI, machine learning and systems thinking.',
     site: context.site!,
     items: writing.map((post) => ({
       title: post.data.title,

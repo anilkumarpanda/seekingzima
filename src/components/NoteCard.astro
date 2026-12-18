@@ -1,8 +1,0 @@
----
-interface Props { date: Date; body: string }
-const {date, body} = Astro.props;
----
-<article class="note">
-  <time class="meta" datetime={date.toISOString()}>{date.toLocaleDateString('en-US', {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'})}</time>
-  <p>{body}</p>
-</article>

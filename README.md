@@ -6,7 +6,7 @@ Built with Astro, Tailwind CSS, and MDX. The Tokyo Tōji print is in `public/ima
 
 ## Adding Content
 
-### Add a note
+### Add a thought
 
 Create `src/content/notes/YYYY-MM-DD.mdx`:
 

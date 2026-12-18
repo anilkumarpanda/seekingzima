@@ -1,0 +1,13 @@
+---
+import SectionHeading from '../../components/SectionHeading.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ThoughtList from '../../components/ThoughtList.astro';
+
+const description = 'Short observations on building with AI, product decisions and everyday life.';
+---
+<BaseLayout title="Thoughts — Seeking Zima" description={description}>
+  <div class="wrap">
+    <SectionHeading title="Thoughts" description={description} />
+    <ThoughtList />
+  </div>
+</BaseLayout>

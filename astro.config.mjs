@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://anilpanda.com',
   output: 'server',
+  redirects: { '/notes': '/thoughts' },
   adapter: vercel(),
   integrations: [mdx(), sitemap()],
   vite: {

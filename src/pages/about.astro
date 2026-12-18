@@ -4,20 +4,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArtCanvas from '../components/ArtCanvas.astro';
 ---
 
-<BaseLayout title="About — Seeking Zima" description="About Anilkumar Panda and the meaning behind Seeking Zima.">
+<BaseLayout title="About — Seeking Zima" description="Anilkumar Panda, an AI-native builder in Weesp, on the projects he makes and why he calls this site Seeking Zima.">
   <div class="wrap">
     <SectionHeading title="About" />
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
       <div class="md:col-span-2 space-y-5 text-ink-muted leading-relaxed">
         <p>
-          I'm Anil — a Principal Data Scientist based in Weesp, Netherlands.
-          I build ML systems during the day and side projects at night.
+          I'm Anil, an AI-native builder based in Weesp, Netherlands.
+          Most of my projects start with a question I'd like to answer for myself.
         </p>
         <p>
-          My work sits at the intersection of machine learning, product thinking,
-          and creative tooling. I'm interested in how AI can augment human judgment
-          rather than replace it.
+          Could a photo of a supermarket receipt tell me where my grocery budget went?
+          That became <a class="underline underline-offset-4" href="/lab/kassa">Kassa</a>.
+          Could two articles on completely different subjects be describing the same idea?
+          That's what I'm exploring with <a class="underline underline-offset-4" href="/lab/podlist">Podlist</a>.
+        </p>
+        <p>
+          Claude writes much of the code. I spend my time deciding what to build,
+          testing where the models go wrong and figuring out which decisions I want to keep for myself.
+          I write about those choices here.
         </p>
 
         <h2 class="text-[28px] text-ink pt-4">Why "Seeking Zima"?</h2>

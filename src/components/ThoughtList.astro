@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+
+interface Props { limit?: number }
+const thoughts = (await getCollection('notes'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, Astro.props.limit);
+const dates = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+});
+---
+{thoughts.map(async (thought) => {
+  const { Content } = await render(thought);
+  const { date } = thought.data;
+  return (
+    <article class="thought">
+      <time class="meta" datetime={date.toISOString()}>{dates.format(date)}</time>
+      <div><Content /></div>
+    </article>
+  );
+})}
