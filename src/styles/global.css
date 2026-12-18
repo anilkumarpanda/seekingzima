@@ -64,6 +64,10 @@ section + section:not(#writing) { margin-top: 96px }
 .entry { grid-template-columns: 21% 1fr auto }
 .thumbnail, .project-print, .story-art canvas, #about-art { background: linear-gradient(160deg,#ffdb43,#ff7044,#d61b67,#371334) }
 .thumbnail { aspect-ratio: 1.75 }
+.post-cover { width: 100%; height: 100%; object-fit: cover; contain: size }
+.writing-group + .writing-group { margin-top: 24px }
+.writing-group > .meta { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; font-weight: 600; letter-spacing: .1em }
+.writing-group > .meta span { color: var(--color-accent); font-size: 15px; line-height: 1 }
 .meta { color: var(--color-ink-muted) }
 .entry h3, .project h3 { font-size: clamp(24px,2.25vw,34px); letter-spacing: -.04em; margin: 10px 0; text-wrap: pretty }
 .entry p, .project p { color: var(--color-ink-muted); font-size: 16px; max-width: 66ch }
@@ -77,6 +81,7 @@ section + section:not(#writing) { margin-top: 96px }
 .story h1 { font-size: clamp(44px,5.1vw,76px); text-wrap: balance; margin-block: .36em; line-height: 1; letter-spacing: -.052em }
 .story header p { font-size: 19px; color: var(--color-ink-muted); max-width: 52ch }
 .story-art { display: grid; grid-template-columns: 1fr auto; gap: 16px; aspect-ratio: 1.3 }
+.story-art:has(.post-cover) { aspect-ratio: 1.6 }
 .story .meta a { color: var(--color-accent) }
 .story footer, .prose { margin: 52px auto; max-width: 700px }
 .prose { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.72; overflow-wrap: anywhere }

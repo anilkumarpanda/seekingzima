@@ -6,13 +6,16 @@ interface Props {
   description: string;
   date: Date;
   artSeed: number;
+  cover?: string;
   readingTime: string;
 }
-const { slug, title, description, date, artSeed, readingTime } = Astro.props;
+const { slug, title, description, date, artSeed, readingTime, cover } = Astro.props;
 const dateStr = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 ---
 <a href={`/writing/${slug}`} class="entry">
-  <div class="thumbnail"><ArtCanvas id={`art-${slug}`} staticSeed={artSeed} /></div>
+  <div class="thumbnail">
+    {cover ? <img class="post-cover" src={cover} alt="" loading="lazy" /> : <ArtCanvas id={`art-${slug}`} staticSeed={artSeed} />}
+  </div>
   <div class="entry-copy">
     <div class="meta"><time datetime={date.toISOString()}>{dateStr}</time> / {readingTime}</div>
     <h3>{title}</h3>

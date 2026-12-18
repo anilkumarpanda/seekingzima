@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import WritingCard from './WritingCard.astro';
+import { getReadingTime } from '../lib/readingTime';
+
+interface Props { latestLimit?: number }
+const posts = (await getCollection('writing')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const groups = [
+  { label: 'Favorites', posts: posts.filter(post => post.data.favorite) },
+  { label: 'Latest', posts: posts.filter(post => !post.data.favorite).slice(0, Astro.props.latestLimit) },
+];
+---
+{groups.map(group => group.posts.length > 0 && (
+  <div class="writing-group" role="group" aria-label={group.label}>
+    <p class="meta">
+      {group.label === 'Favorites' && <span aria-hidden="true">★</span>}
+      {group.label}
+    </p>
+    {group.posts.map(post => (
+      <WritingCard slug={post.id} {...post.data} readingTime={getReadingTime(post.body || '')} />
+    ))}
+  </div>
+))}

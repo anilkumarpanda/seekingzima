@@ -34,6 +34,8 @@ artSeed: 42
 Article content in MDX.
 ```
 
+Set `favorite: true` in the frontmatter to pin an article above the latest posts on the homepage and Writing page. The RSS feed stays in date order. Set `cover: "/images/example.webp"` to use an illustration in place of the seeded cover.
+
 ### Add a project
 
 Create `src/content/lab/your-slug.mdx`:

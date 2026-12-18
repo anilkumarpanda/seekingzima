@@ -8,12 +8,13 @@ interface Props {
   date: Date;
   readingTime?: string;
   artSeed: number;
+  cover?: string;
   tags?: string[];
   tech?: string[];
   status?: string;
 }
 
-const { title, description, date, readingTime, artSeed, tags, tech, status } = Astro.props;
+const { title, description, date, readingTime, artSeed, cover, tags, tech, status } = Astro.props;
 const dateStr = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
@@ -29,7 +30,7 @@ const dateStr = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long
         <p>{description}</p>
       </div>
       <div class="story-art">
-        <ArtCanvas id="art-hero" staticSeed={artSeed} />
+        {cover ? <img class="post-cover" src={cover} alt="" /> : <ArtCanvas id="art-hero" staticSeed={artSeed} />}
         <span class="vertical" lang="ja">{status ? '実験室' : '執筆'}</span>
       </div>
     </header>

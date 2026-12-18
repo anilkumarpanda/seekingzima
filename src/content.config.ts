@@ -8,6 +8,8 @@ const writing = defineCollection({
     date: z.coerce.date(),
     description: z.string(),
     tags: z.array(z.string()),
+    favorite: z.boolean().default(false),
+    cover: z.string().optional(),
     artSeed: z.number(),
   }),
 });

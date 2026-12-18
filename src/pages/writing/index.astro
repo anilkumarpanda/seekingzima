@@ -1,34 +1,12 @@
 ---
 import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import WritingCard from '../../components/WritingCard.astro';
-import { getCollection } from 'astro:content';
-import { getReadingTime } from '../../lib/readingTime';
-
-const allWriting = (await getCollection('writing')).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
-
-const withTime = allWriting.map((entry) => ({
-  ...entry,
-  readingTime: getReadingTime(entry.body || ''),
-}));
+import WritingList from '../../components/WritingList.astro';
 ---
 
 <BaseLayout title="Writing — Seeking Zima" description="Essays on ML, building, and systems thinking.">
   <div class="wrap">
     <SectionHeading title="Writing" description="Essays on ML, building products, and systems thinking." />
-    <div>
-      {withTime.map((entry) => (
-        <WritingCard
-          slug={entry.id}
-          title={entry.data.title}
-          description={entry.data.description}
-          date={entry.data.date}
-          artSeed={entry.data.artSeed}
-          readingTime={entry.readingTime}
-        />
-      ))}
-    </div>
+    <WritingList />
   </div>
 </BaseLayout>

@@ -1,0 +1,95 @@
+---
+title: "Beyond the Reject: Can We Unlock More Value from Rejected Credit Applications?"
+date: 2026-12-18T11:49:00Z
+description: "Two completely different sets of missing outcomes can give us the same credit risk model. What does that mean for reject inference?"
+tags: ["credit risk", "reject inference", "machine learning"]
+artSeed: 73
+cover: "/images/beyond-the-reject.webp"
+---
+
+Suppose I gave you four rejected credit applications and told you that, had we approved all four, two would have defaulted. How much would that help you build a better model?
+
+My first instinct was to ask *which two?* Lately I've been wondering whether I need to know.
+
+We collect a significant amount of information about people who apply for credit. When we decline an application, we can still see what went into the decision. What we can't observe is how that person would have repaid the loan we didn't make, on the terms we would have offered.
+
+That missing outcome is at the heart of [reject inference](https://pmc.ncbi.nlm.nih.gov/articles/PMC9041715/). It also makes the usual way of evaluating a model awkward. The policy we're trying to improve helped decide whose outcomes we get to see.
+
+## Start with brute force
+
+Fix the loan terms, a definition of default and a time horizon. For each rejected application, imagine two possible outcomes. The customer defaults within that period or they don't.
+
+For *N* rejected applications, that gives us 2ᴺ ways to fill in the missing labels. Even 40 applications take us past a trillion combinations. With unlimited computing power, we could train a model on every completed dataset.
+
+Then what?
+
+We could rank the models by how well they perform on a fresh sample of accepted customers. But the question that got me interested in the first place was how well they would perform on the people we turned away. We'd still be missing the evidence needed to choose between them.
+
+So I tried working backwards. What could we rule out before training a single model?
+
+## Four applications, two views
+
+Take those four applications again. Imagine our internal score and a credit bureau score each divide them into two bands. The two scores group people differently.
+
+| Internal score | Bureau band 1 | Bureau band 2 |
+| --- | --- | --- |
+| Band 1 | A | B |
+| Band 2 | C | D |
+
+Let's make three assumptions for the sake of the example.
+
+1. **Two defaults overall.** Of the 16 possible ways to label four applications, six have exactly two defaults.
+2. **One default in each internal band.** We must pick one person from A and B, and one from C and D. Four possibilities remain.
+3. **One default in each bureau band.** We must also pick one from A and C, and one from B and D. Only two possibilities survive.
+
+Either **A and D** default, or **B and C** do.
+
+Look at what happened. We ruled out 14 of the 16 possibilities, yet we still can't identify a single person who would have defaulted. Every individual outcome flips when we move from one solution to the other.
+
+This reminds me of tomography. You try to reconstruct something you can't see directly by looking at it from different angles. Here, the row and column totals give us two views of the same population. Both diagonals cast exactly the same shadows.
+
+## Would we even train two different models?
+
+Suppose I fit a logistic regression with an intercept and two indicators, one for being in the second internal band and one for being in the second bureau band. I keep the accepted applications and their outcomes fixed.
+
+For this model, the rejected applications contribute three numbers to the part of the likelihood that depends on the labels. We need the total number of defaults, the number in the second internal band and the number in the second bureau band.
+
+Both diagonals give us **2, 1, 1**.
+
+In statistical terms, with the inputs fixed, those counts are the rejected applicants' contribution to the [sufficient statistic for logistic regression](https://web.stanford.edu/class/stats305b/slides/Logistic-regression.html), usually written as *Xᵀy*. The two completed datasets give us the same likelihood at every choice of coefficients. If the fit has a unique solution, we get the same coefficients either way.
+
+Now add one more feature. Does the applicant belong to the second band on *both* scores? Only D does. In one version D defaults. In the other D repays. Suddenly the distinction we could ignore matters again.
+
+That brings me to the question I'd like to pursue. **Can we narrow the range of plausible credit risk models enough to make a decision, even if we never recover the missing outcomes?**
+
+## Where would the constraints come from?
+
+The most generous assumption in my example was that somebody handed me the correct totals. In practice I'd expect ranges, and I'd want to know where each one came from.
+
+An earlier underwriting policy might have approved applicants we'd decline today. Overrides might give us a few more observed outcomes near the cutoff. I'd want to understand why those exceptions were made and whether the terms and economic conditions were comparable.
+
+A bureau score gives us another way to group applicants. It doesn't tell us the default rate in each group. Even if we observe repayment on a loan taken elsewhere, the amount, price and lender may all be different.
+
+I'm particularly curious about residuals. Suppose the model consistently underestimates risk in a [segment of accepted customers](/writing/error-analysis). Does that pattern carry across the approval boundary? I'd treat that as a hypothesis to test. Using it as a hard constraint could bake the original selection bias into the next model.
+
+Information theory gives me one way to measure what I've learned. If the 16 original possibilities were equally likely, the uncertainty about the entire set of labels would fall from four bits to one. Yet that last bit, which diagonal to choose, tells me nothing new about the coefficients in the simpler model. The value of another piece of information depends on the question I'm asking.
+
+Two ideas seem useful here. **Partial identification** lets us ask how far the predictions can move while respecting the evidence. **Minimum relative entropy** gives us a way to choose a distribution that satisfies the constraints while staying as close as possible to a stated starting distribution. I'd want to see the range first. A single estimate can hide how much work that starting assumption is doing.
+
+## What I want to try next
+
+I'll start with a dataset where repayment outcomes are known. I'll simulate an underwriting policy, hide the outcomes for the applications it rejects and train a baseline model using only the accepted cases.
+
+Then I'll introduce constraints one at a time, starting with an overall default-rate range, followed by internal score bands and overlapping bureau bands. I'll test residual information separately to see what it adds.
+
+For the first run, I'll deliberately give the method the correct aggregate counts from the development sample. That tells me what is possible under unusually favourable conditions. Then I'll widen the ranges, shift some of them in the wrong direction and see how quickly the results deteriorate.
+
+I'll keep a separate evaluation sample out of every step, including the construction of the constraints. Once the models are fixed, I'll uncover the outcomes for the simulated rejects in that sample. I want to see how much the models disagree, how well they rank risk and whether their predicted default rates match what actually happened in each band.
+
+The result I'd worry about most is a set of models that agree closely with one another and are all wrong in the same direction.
+
+A simulation can tell me whether the approach is worth pursuing. Using it in a bank would take independent evidence that the assumptions hold for real applicants. Computation can't supply that evidence.
+
+I started out wondering which two people would have defaulted. I'd now like to know when the answer would change the model, and what evidence would be worth collecting to find out.
+
+I'll share what I learn from the simulation in the next post.
