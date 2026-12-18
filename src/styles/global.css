@@ -35,24 +35,9 @@ h1, h2, h3, .brand { font-weight: 600; letter-spacing: -.052em; line-height: 1.0
 .site-end .brand { margin-right: auto; font-size: 19px }
 .site-end span { color: var(--color-ink-muted) }
 
-.hero { display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: clamp(36px,4vw,60px) 2.4%; padding-top: clamp(40px,4.2vw,64px) }
-.roman, .meta { font: 500 12px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .045em }
-.byline { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 4px 18px; flex-wrap: wrap; border-top: 1px solid var(--color-ink); padding: 17px 0; font-size: 14px; color: var(--color-ink-muted) }
-.intro .meta { display: flex; align-items: center; gap: 12px; color: var(--color-accent); letter-spacing: .09em }
-.intro .meta::before { content: ""; width: 28px; height: 2px; background: currentColor }
-.intro h1 { margin: .38em 0 .32em -.036em; font-size: min(5.9vw,83px); line-height: .99; letter-spacing: -.055em }
-.intro h1 em { font: italic 1.04em/.96 Georgia, serif; letter-spacing: -.055em; color: var(--color-accent) }
-.question { max-width: min(92%, 25em); font-size: clamp(17px,1.5vw,21px); line-height: 1.5; letter-spacing: -.014em; text-wrap: pretty }
-.destinations { margin-top: clamp(22px,2.5vw,36px); display: flex; flex-wrap: wrap; gap: 16px clamp(20px,2.5vw,36px) }
+.meta { font: 500 12px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .045em }
 .more { display: inline-flex; align-items: center; gap: 14px; padding: 0 0 4px; border-bottom: 1px solid; font-weight: 500; font-size: 15px; line-height: 1.35; letter-spacing: -.01em }
 .more span { font-size: 1.25em; line-height: 1 }
-.poster { display: grid; grid-template-columns: 1fr auto; gap: clamp(16px,1.8vw,28px); align-items: stretch }
-.poster img { width: 100%; height: auto; border-radius: 50% }
-.poster figcaption { display: flex; align-items: center; gap: 24px }
-.poster [lang="ja"] { font-size: clamp(23px,2.4vw,34px); letter-spacing: .06em }
-.gap { display: inline-block; inline-size: .5em }
-.caption-rule { flex: 1; background: currentColor; width: 1px }
-.roman { font-size: 13px; font-weight: bold; letter-spacing: .12em }
 section + section:not(#writing) { margin-top: 96px }
 .section-title { display: flex; gap: 16px; align-items: center; padding: 26px 0 32px; border-top: 1px solid }
 .section-title h2 { font-size: clamp(40px,4.4vw,62px); letter-spacing: -.055em }
@@ -104,7 +89,6 @@ section + section:not(#writing) { margin-top: 96px }
 
 @media (max-width: 900px) {
   .wrap { width: 91% }
-  .destinations .more { gap: 8px; font-size: 14px }
   .menu { gap: 20px }
   .feed { margin-left: 18px; padding-left: 18px }
   .story header { grid-template-columns: 1fr 30% }
@@ -116,15 +100,7 @@ section + section:not(#writing) { margin-top: 96px }
   .feed { border: none; margin-left: auto }
   .brand { font-size: 22px; gap: 10px }
   .brand img { width: 30px }
-  .hero, .projects, .story header, .thought { grid-template-columns: 1fr }
-  .hero { gap: 32px; padding-top: 36px }
-  .intro h1 { font-size: min(12.5vw,78px); margin-block: .38em }
-  .question { max-width: 28em }
-  .destinations { column-gap: 5vw }
-  .destinations .more { font-size: clamp(13px,3.7vw,15px); gap: 5px }
-  .byline { font-size: 13px; border-bottom: 1px solid var(--color-border) }
-  #writing .section-title { border-top: 0 }
-  .poster figcaption { gap: 16px }
+  .projects, .story header, .thought { grid-template-columns: 1fr }
   .section-title { padding-block: 20px; gap: 10px }
   .section-title .vertical { font-size: 13px }
   .page-title { padding-block: 38px }

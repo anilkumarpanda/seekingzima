@@ -1,0 +1,107 @@
+---
+const selections = [
+  { type: 'Essay', title: 'The Rules of Engagement', href: '/writing/rules-of-engagement-part-1' },
+  { type: 'Experiment', title: 'Beyond the Reject', href: '/lab/beyond-the-reject' },
+  { type: 'Project', title: 'Podlist', href: '/lab/podlist' },
+];
+---
+<section class="magazine" data-home-intro>
+  <div class="cover">
+    <img src="/images/tokyo-toji.webp" width="1254" height="1254" fetchpriority="high" alt="A pale winter sun sets behind Mount Fuji and Tokyo Tower above layers of magenta and plum rooftops." />
+    <div class="title-block">
+      <p class="byline"><a href="/about">Anilkumar Panda</a> <span>/</span> Amsterdam</p>
+      <h1>Seeking <br />Zima<span>.</span></h1>
+      <p class="subtitle">Essays and experiments.<br />Human judgment. AI execution.</p>
+    </div>
+    <div class="vertical">
+      <span lang="ja">東京　冬至</span>
+      <span class="rule"></span>
+      <span class="roman">Tokyo Tōji</span>
+    </div>
+  </div>
+  <nav aria-label="Featured work">
+    {selections.map(({type, title, href}, index) => (
+      <a href={href}>
+        <span class="meta">0{index + 1} &nbsp;{type}</span>
+        <span class="link-title">{title} <span aria-hidden="true">↗</span></span>
+      </a>
+    ))}
+  </nav>
+</section>
+
+<style>
+  .magazine { container-type: inline-size; margin-top: clamp(20px, 2.5vw, 36px) }
+  .cover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    background: #330e2a;
+    color: #fff6e6;
+    padding: 3.45cqw 3.75cqw;
+    min-height: 41cqw;
+  }
+  .cover img {
+    position: absolute;
+    z-index: -1;
+    width: 72%;
+    height: auto;
+    bottom: -5%;
+    right: 0;
+    mask-image: linear-gradient(90deg, transparent, black 45%);
+  }
+  .byline, .roman {
+    font: 600 clamp(11px, 1.12cqw, 14px)/1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: .09em;
+  }
+  .byline span { margin-inline: .75em }
+  .byline a:hover { color: #ffcb52 }
+  .byline a:focus-visible { outline-color: #ffcb52 }
+  h1 {
+    font-size: 12.1cqw;
+    margin: 3.2cqw 0 3cqw -.04em;
+    letter-spacing: -.061em;
+    line-height: .86;
+  }
+  h1 span { color: #ffb22c }
+  .subtitle { font-size: clamp(16px, 1.76cqw, 22px); letter-spacing: -.017em; line-height: 1.36 }
+  .vertical {
+    display: flex;
+    align-items: center;
+    gap: 1.9cqw;
+    text-shadow: 0 1px 4px #36102e;
+  }
+  .vertical [lang="ja"] { font-size: clamp(18px, 2.35cqw, 29px); letter-spacing: .11em }
+  .rule { flex: 1; width: 1px; background: currentColor }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5cqw; padding: 2.3cqw 0 3.6cqw }
+  nav a { display: grid; gap: 7px; align-content: start }
+  .meta { color: var(--color-accent); letter-spacing: .09em }
+  .link-title { display: flex; gap: .6em; font-size: clamp(17px, 1.85cqw, 23px); font-weight: 500; line-height: 1.25; letter-spacing: -.03em }
+  @container (max-width: 720px) {
+    .cover { padding: 5cqw; min-height: 54cqw }
+    .cover img { width: 78%; right: -4%; mask-image: linear-gradient(90deg, transparent 3%, black 48%) }
+    .byline, .roman { font-size: 10px }
+    h1 { margin-block: 4cqw }
+    nav { grid-template-columns: 1.2fr 1fr .6fr; padding: 4cqw 0 6cqw; gap: 2cqw }
+    .link-title { font-size: 16px; gap: .35em }
+  }
+  @container (max-width: 560px) {
+    .cover { min-height: 136cqw; padding: 7cqw 6cqw }
+    .cover img {
+      width: 100%;
+      right: 0;
+      bottom: 0;
+      mask-image: linear-gradient(transparent 8%, rgb(0 0 0 / 28%) 30%, black 56%);
+    }
+    .byline span { margin-inline: .25em }
+    h1 { font-size: 19.5cqw; margin-block: 6cqw 4.5cqw }
+    .subtitle { font-size: clamp(14px, 4.25cqw, 20px); text-shadow: 0 1px 4px #330e2a }
+    .vertical { gap: 5cqw }
+    nav { display: block; padding: 8px 0 18px }
+    nav a { gap: 3px; padding: 12px 0 }
+    nav a + a { border-top: 1px solid var(--color-border) }
+    .link-title { justify-content: space-between; font-size: 19px }
+  }
+</style>

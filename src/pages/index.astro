@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MagazineCover from '../components/MagazineCover.astro';
 import WritingList from '../components/WritingList.astro';
 import LabCard from '../components/LabCard.astro';
 import ThoughtList from '../components/ThoughtList.astro';
@@ -12,29 +13,7 @@ const projects = (await getCollection('lab', entry => isListed(`/lab/${entry.id}
 ---
 <BaseLayout title="Seeking Zima — Anilkumar Panda, AI-Native Builder" description="Anilkumar Panda is an AI-native builder in Amsterdam, the Netherlands. Explore his projects, experiments and writing on building with AI.">
   <div class="wrap">
-    <section class="hero" data-home-intro>
-      <div class="intro">
-        <p class="meta">Open question</p>
-        <h1>What can we <br />learn from <br /><em>what’s missing?</em></h1>
-        <p class="question">When a bank turns down a loan, it never finds out if the borrower would have repaid it. How much does that missing answer matter?</p>
-        <div class="destinations">
-          <a class="more" href="/writing/beyond-the-reject">Read the essay <span aria-hidden="true">↗</span></a>
-          <a class="more" href="/lab/beyond-the-reject">Try the experiment <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <figure class="poster">
-        <img src="/images/tokyo-toji.webp" width="1254" height="1254" fetchpriority="high" alt="A pale winter sun sets behind Mount Fuji and Tokyo Tower above layers of magenta and plum rooftops." />
-        <figcaption class="vertical">
-          <span lang="ja">東京<span class="gap"></span>冬至</span>
-          <span class="caption-rule"></span>
-          <span class="roman">Tokyo Tōji</span>
-        </figcaption>
-      </figure>
-      <div class="byline">
-        <span><a href="/about">Anilkumar Panda</a> · Amsterdam</span>
-        <span>Writing &amp; experiments in AI</span>
-      </div>
-    </section>
+    <MagazineCover />
     <section id="writing">
       <SectionHeading title="Writing" href="/writing" />
       <WritingList latestLimit={3} />
