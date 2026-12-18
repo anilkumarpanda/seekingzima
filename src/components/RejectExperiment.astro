@@ -1,0 +1,107 @@
+---
+const stages = [
+  ['None', 'Each of the four applications can end in default or repayment.'],
+  ['Total', 'Exactly two of the four applicants default.'],
+  ['+ Internal', 'Two defaults in total, with one in each row.'],
+  ['+ Bureau', 'Two defaults in total, with one in each row and one in each column.'],
+];
+---
+<form class="experiment" aria-label="Explore possible repayment outcomes" hidden>
+  <fieldset>
+    <legend>Choose how much you know</legend>
+    <div class="stages">
+      {stages.map(([name, detail], index) => (
+        <label>
+          <input type="radio" name="stage" value={index} checked={index === 3} data-detail={detail} />
+          <span>{name}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="detail" data-detail-text></div>
+  <div class="patterns" aria-hidden="true">
+    {Array.from({length: 16}, (_, mask) => (
+      <div class="pattern">
+        {['A', 'B', 'C', 'D'].map((name, i) =>
+          <span class:list={{ defaulted: mask & (1 << i) }}>{name}</span>
+        )}
+      </div>
+    ))}
+  </div>
+  <div class="key">Filled letters indicate default. Faded grids are ruled out.</div>
+  <label class="interaction">
+    <input type="checkbox" name="interaction" />
+    Include the interaction between the two scores
+  </label>
+  <output aria-live="polite" aria-atomic="true"></output>
+  <details>
+    <summary>Inspect the remaining combinations</summary>
+    <table>
+      <thead><tr><th>Applicants who default</th><th>Counts (Xᵀy)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.experiment')!;
+  const patterns = form.querySelectorAll<HTMLElement>('.pattern');
+  const rows = form.querySelector('tbody')!;
+  function update() {
+    const step = form.querySelector<HTMLInputElement>('input[name="stage"]:checked')!;
+    const stage = Number(step.value);
+    const interaction = form.querySelector<HTMLInputElement>('input[name="interaction"]')!.checked;
+    form.querySelector('[data-detail-text]')!.textContent = step.dataset.detail!;
+    const vectors = new Set<string>();
+    rows.replaceChildren();
+    patterns.forEach((pattern, mask) => {
+      const outcomes = [0, 1, 2, 3].map(bit => (mask >> bit) & 1);
+      const [a, b, c, d] = outcomes;
+      const total = a + b + c + d;
+      const allowed = (stage < 1 || total === 2)
+        && (stage < 2 || c + d === 1)
+        && (stage < 3 || b + d === 1);
+      pattern.classList.toggle('excluded', !allowed);
+      if (!allowed) return;
+
+      const counts = [total, c + d, b + d];
+      if (interaction) counts.push(d);
+      const vector = counts.join(', ');
+      vectors.add(vector);
+      const row = rows.insertRow();
+      row.insertCell().textContent = ['A', 'B', 'C', 'D'].filter((_, i) => outcomes[i]).join(', ') || 'None';
+      row.insertCell().textContent = vector;
+    });
+    const size = vectors.size;
+    form.querySelector('output')!.value =
+      `${rows.rows.length} possible combinations · ${size} distinct count vector${size === 1 ? '' : 's'}`;
+  }
+  form.addEventListener('change', update);
+  update();
+  form.hidden = false;
+</script>
+<style>
+  .experiment { margin: 2em 0; padding-block: 1.4em; border-block: 1px solid; font-size: 16px; line-height: 1.45 }
+  legend, output { font-weight: 600; font-size: 1.15em; letter-spacing: -.025em }
+  .stages { display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 0; gap: 4px }
+  .stages label { position: relative }
+  .stages input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+  .stages span { display: block; text-align: center; padding: 12px 0; border: 1px solid var(--color-border); font-size: clamp(12px, 3vw, 15px) }
+  .stages label:hover span { border-color: var(--color-ink) }
+  .stages input:checked + span { color: var(--color-cream); background: var(--color-ink); border-color: var(--color-ink) }
+  .stages input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px }
+  .detail { min-height: 2.9em }
+  .patterns { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 8px 0 12px }
+  .pattern { display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border: 1px solid var(--color-border); gap: 3px }
+  .pattern span { font: 600 13px var(--font-mono); display: grid; place-items: center; aspect-ratio: 1 }
+  .defaulted { background: var(--color-accent); color: white; border-radius: 50% }
+  .excluded { opacity: .16 }
+  .key { color: var(--color-ink-muted); font-size: 14px }
+  .interaction { display: flex; gap: 10px; align-items: center; cursor: pointer; margin: 22px 0 12px }
+  .interaction input { accent-color: var(--color-accent); width: 18px; height: 18px; flex-shrink: 0 }
+  output { display: block }
+  summary { margin-top: 14px; color: var(--color-accent); cursor: pointer }
+  @media(max-width: 650px) {
+    .patterns { grid-template-columns: repeat(4, 1fr) }
+    .detail { font-size: 14px }
+  }
+</style>

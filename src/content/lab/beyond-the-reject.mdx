@@ -1,0 +1,50 @@
+---
+title: "Beyond the Reject"
+date: 2026-12-18
+status: "building"
+description: "How much can we learn from credit applications with no repayment history? Try a four-applicant experiment in reject inference."
+tech: ["Reject inference", "Logistic regression"]
+artSeed: 83
+---
+
+import RejectExperiment from '../../components/RejectExperiment.astro';
+
+We know who applied for credit. If we turned someone down, we never get to see how they would have repaid that particular loan. [Beyond the Reject](/writing/beyond-the-reject) asks how much of that missing information we actually need to fit a model.
+
+## Try four applications
+
+Each grid below represents one possible outcome for four fictional applicants. The rows group them by our internal score. The columns group them by a credit bureau score. A and B share an internal band, while A and C share a bureau band.
+
+Start with **None** to see all 16 possibilities. Add each constraint from left to right, then switch on the interaction. The totals are assumptions for this example.
+
+<RejectExperiment />
+
+## Why two combinations can look identical
+
+With all three constraints in place, either A and D default or B and C do. A logistic regression with an intercept and one indicator for each score's second band uses three counts from these four outcomes.
+
+| What the model counts | A and D default | B and C default |
+| --- | ---: | ---: |
+| All defaults | 2 | 2 |
+| Defaults in the second row | 1 | 1 |
+| Defaults in the second column | 1 | 1 |
+| Defaults in both second bands, if included | 1 | 0 |
+
+The first three counts give the same vector **(2, 1, 1)**. With the inputs and all other observations fixed, the two combinations give the same logistic likelihood for every choice of coefficients. If the optimum is unique, the fitted coefficients are identical.
+
+The interaction adds the last row to the calculation. Only D belongs to both second bands. Now the model can distinguish the two combinations, even though the number of possible outcomes hasn't changed. You can inspect the counts under the grids.
+
+## The next experiment
+
+I plan to simulate rejections in data with known repayment outcomes. I'll reserve an evaluation sample before setting any constraints, then compare a model trained on accepted applications alone with models that use progressively more information about the simulated rejects.
+
+I'll start with exact totals from the development data, then widen the ranges and deliberately introduce errors. I'll also test whether residuals from accepted cases add useful information. On the untouched sample, I'll compare how much the models disagree, how well they rank risk and how closely predicted default rates match observed rates by band.
+
+The four-applicant example demonstrates the arithmetic. The larger study is still to come.
+
+## References
+
+- [Reject inference methods in credit scoring](https://doi.org/10.1080/02664763.2021.1929090) by Adrien Ehrhardt and colleagues. A review of the assumptions behind common ways of handling rejected applications.
+- [Models for binary outcomes](https://web.stanford.edu/class/stats305b/notes/Logistic_I.html) by Jonathan Taylor. The derivation of *Xᵀy*, the sufficient statistic behind the count vectors in this example.
+- [Partial identification with missing data](https://doi.org/10.1016/j.ijar.2004.10.006) by Charles F. Manski. A framework for studying which possibilities the evidence rules out and what further assumptions buy us.
+- [Fighting Sampling Bias](https://arxiv.org/abs/2407.13009) by Nikita Kozodoi and colleagues. A study of how selective approval affects both model training and evaluation.
