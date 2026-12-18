@@ -12,12 +12,15 @@ const projects = (await getCollection('lab', entry => isListed(`/lab/${entry.id}
 ---
 <BaseLayout title="Seeking Zima — Anilkumar Panda, AI-Native Builder" description="Anilkumar Panda is an AI-native builder in Amsterdam, the Netherlands. Explore his projects, experiments and writing on building with AI.">
   <div class="wrap">
-    <section class="hero">
+    <section class="hero" data-home-intro>
       <div class="intro">
-        <p class="byline"><a href="/about">Anilkumar Panda</a> <span>·</span> Amsterdam</p>
-        <h1>I build tools <br />with AI<span>.</span></h1>
-        <p class="bio">My projects help me make sense of everyday things, from the groceries I buy to the articles I read. I write about what works and what breaks.</p>
-        <a class="more" href="/lab">Explore my projects <span>↗</span></a>
+        <p class="meta">Open question</p>
+        <h1>What can we <br />learn from <br /><em>what’s missing?</em></h1>
+        <p class="question">When a bank turns down a loan, it never finds out if the borrower would have repaid it. How much does that missing answer matter?</p>
+        <div class="destinations">
+          <a class="more" href="/writing/beyond-the-reject">Read the essay <span aria-hidden="true">↗</span></a>
+          <a class="more" href="/lab/beyond-the-reject">Try the experiment <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
       <figure class="poster">
         <img src="/images/tokyo-toji.webp" width="1254" height="1254" fetchpriority="high" alt="A pale winter sun sets behind Mount Fuji and Tokyo Tower above layers of magenta and plum rooftops." />
@@ -27,6 +30,10 @@ const projects = (await getCollection('lab', entry => isListed(`/lab/${entry.id}
           <span class="roman">Tokyo Tōji</span>
         </figcaption>
       </figure>
+      <div class="byline">
+        <span><a href="/about">Anilkumar Panda</a> · Amsterdam</span>
+        <span>Writing &amp; experiments in AI</span>
+      </div>
     </section>
     <section id="writing">
       <SectionHeading title="Writing" href="/writing" />
