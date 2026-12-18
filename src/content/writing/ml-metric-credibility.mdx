@@ -1,19 +1,57 @@
 ---
 title: "ML Model Metric Credibility"
 date: 2024-01-15
-description: "How confident are you that your model performance isn't below 0.75 AUC? A framework for honest evaluation."
+description: "Your model scored 0.82 AUC. How sure are you that it clears 0.75? A worked example with twenty observations and a bootstrap."
 tags: ["evaluation", "statistics"]
-artSeed: 13
+artSeed: 12
 ---
 
-A single AUC number on a test set tells you almost nothing about the reliability of your model. What you need is a confidence interval — and the discipline to act on it.
+Suppose we agree, before opening the test set, that we need a model with a ROC AUC above 0.75. The result comes back at 0.82.
 
-## Point Estimates Are Dangerous
+I have one question before we celebrate. How many positive cases did we have?
 
-Your model scored 0.82 AUC on the test set. Great. But what's the 95% confidence interval? If it's [0.71, 0.93], you might have a model that's below your minimum threshold of 0.75.
+## A hundred comparisons from twenty observations
 
-## Bootstrap Your Way to Honesty
+Imagine ten customers who cancelled a subscription and ten who stayed. Rank them from 1 to 20 by their predicted likelihood of cancelling, with the highest score last. The customers who cancelled sit at ranks 5, 7, 9, 11, 15, 16, 17, 18, 19 and 20.
 
-Resample your test set with replacement 1,000 times. Compute AUC on each bootstrap sample. The 2.5th and 97.5th percentiles give you a confidence interval that accounts for the variance in your test data.
+Pick one customer who cancelled and one who stayed. How often did the model give the higher score to the person who cancelled? That's the intuition behind [ROC AUC](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html). A tie earns half a point.
 
-This is table stakes for any serious ML deployment. If your stakeholders are making decisions based on a single number, they deserve to know how much that number could vary.
+The customer at rank 5 beats four of the people who stayed. The next three beat five, six and seven respectively. The remaining six each beat all ten. That gives us 4 + 5 + 6 + 7 + 60, or **82 wins out of 100**.
+
+Here is the catch. The customer at rank 5 appears in ten comparisons. Leave that one customer out and the score jumps to 78 out of 90, about 0.87. Those hundred comparisons can make a very small test set feel quite substantial.
+
+## Draw another test set from this one
+
+For a quick sense of the uncertainty, keep the trained model fixed. Draw ten scores with replacement from the people who cancelled, and do the same for the people who stayed. A particular customer might appear three times or disappear altogether. Calculate AUC again.
+
+This is a [stratified bootstrap](https://search.r-project.org/CRAN/refmans/pROC/html/ci.auc.html). Each sample has the same number of people in each class as the original. You can run the whole example with the Python standard library.
+
+```python
+from random import Random
+from statistics import quantiles
+
+rng = Random(42)
+pos = [5, 7, 9, 11, 15, 16, 17, 18, 19, 20]
+neg = [1, 2, 3, 4, 6, 8, 10, 12, 13, 14]
+
+def auc(p, n):
+    wins = sum((a > b) + 0.5 * (a == b) for a in p for b in n)
+    return wins / (len(p) * len(n))
+
+draws = [
+    auc(rng.choices(pos, k=len(pos)), rng.choices(neg, k=len(neg)))
+    for _ in range(10_000)
+]
+q = quantiles(draws, n=40, method="inclusive")
+print(auc(pos, neg), q[0], q[-1])
+```
+
+The 2.5th and 97.5th percentiles give an approximate 95% [percentile interval](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html) of **0.60 to 0.97**. With only ten positives, I'd be cautious even about those endpoints. Running another million draws would give us more precise percentiles of the same twenty observations. We would still have only ten customers who cancelled.
+
+## Decide what would change your mind
+
+Suppose our rule was that the lower end of that two-sided interval had to clear 0.75. We haven't met it. We also haven't established that the model is poor. I would keep the model fixed and plan a larger, independent evaluation with more cancellations.
+
+The example assumes each customer appears once and customers are independent. With a row per customer per month, I'd resample whole customers, keeping their months together. If the real concern is whether a price increase changed who cancels, I'd want observations from after the price change. Resampling the old customers can't answer that question.
+
+When I see 0.82 on a slide, I'd like to see the two class counts next to it. In this example, the most useful number on that slide would be ten.

@@ -1,4 +1,5 @@
 ---
+import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WritingCard from '../../components/WritingCard.astro';
 import { getCollection } from 'astro:content';
@@ -15,10 +16,9 @@ const withTime = allWriting.map((entry) => ({
 ---
 
 <BaseLayout title="Writing — Seeking Zima" description="Essays on ML, building, and systems thinking.">
-  <div class="max-w-[1040px] mx-auto px-5 sm:px-8 py-14">
-    <h1 class="font-serif text-[40px] text-ink mb-2">Writing</h1>
-    <p class="text-ink-muted mb-10">Essays on ML, building products, and systems thinking.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+  <div class="wrap">
+    <SectionHeading title="Writing" description="Essays on ML, building products, and systems thinking." />
+    <div>
       {withTime.map((entry) => (
         <WritingCard
           slug={entry.id}

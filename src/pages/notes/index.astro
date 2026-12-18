@@ -1,7 +1,8 @@
 ---
+import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NoteCard from '../../components/NoteCard.astro';
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 
 const allNotes = (await getCollection('notes')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
@@ -9,10 +10,9 @@ const allNotes = (await getCollection('notes')).sort(
 ---
 
 <BaseLayout title="Notes — Seeking Zima" description="Short thoughts and observations.">
-  <div class="max-w-[1040px] mx-auto px-5 sm:px-8 py-14">
-    <h1 class="font-serif text-[40px] text-ink mb-2">Notes</h1>
-    <p class="text-ink-muted mb-10">Short thoughts and observations.</p>
-    <div class="grid grid-cols-1 gap-4">
+  <div class="wrap">
+    <SectionHeading title="Notes" description="Short thoughts and observations." />
+    <div>
       {allNotes.map((note) => (
         <NoteCard date={note.data.date} body={note.body || ''} />
       ))}

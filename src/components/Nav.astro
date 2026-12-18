@@ -1,25 +1,20 @@
 ---
-const links = [
-  { href: '/writing', label: 'writing' },
-  { href: '/lab', label: 'lab' },
-  { href: '/notes', label: 'notes' },
-  { href: '/now', label: 'now' },
-  { href: '/about', label: 'about' },
-];
+const links = ['Writing', 'Lab', 'Notes', 'Now', 'About'];
+const section = Astro.url.pathname.split('/')[1];
 ---
-
-<nav class="flex items-center justify-between py-6 px-5 sm:px-8 max-w-[1040px] mx-auto flex-wrap gap-y-2">
-  <a href="/" class="font-serif text-[19px] text-ink no-underline hover:text-accent transition-colors">
-    Anilkumar Panda
-  </a>
-  <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
-    {links.map((link) => (
-      <a
-        href={link.href}
-        class="no-underline hover:text-ink transition-colors"
-      >
-        {link.label}
+<nav class="wrap masthead" aria-label="Main">
+  <a href="/" class="brand"><img src="/favicon.svg" width="35" height="35" alt="" />Seeking Zima</a>
+  <div class="menu">
+    {links.map(label => (
+      <a href={'/' + label.toLowerCase()} aria-current={section === label.toLowerCase() ? 'location' : undefined}>
+        {label}
       </a>
     ))}
   </div>
+  <a href="/rss.xml" class="feed" aria-label="RSS feed" title="RSS feed">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <circle cx="3.7" cy="16.3" r="1.85"/>
+      <path d="M2 9a9 9 0 0 1 9 9M2 3a15 15 0 0 1 15 15" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    </svg>
+  </a>
 </nav>

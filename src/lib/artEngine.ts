@@ -47,270 +47,88 @@ export function deriveSeeds(entropy: string, count: number): number[] {
   return Array.from({ length: count }, (_, i) => hash32(entropy + '|' + i));
 }
 
-/** Generate a color palette from a seed */
-export function generatePalette(seed: number) {
-  const rng = mulberry32(seed);
-  const hue = Math.floor(rng() * 360);
-  const sat = 30 + Math.floor(rng() * 40);
-
-  return {
-    bg: `hsl(${hue}, ${sat}%, 8%)`,
-    colors: [
-      `hsl(${hue}, ${sat + 10}%, 55%)`,
-      `hsl(${(hue + 40) % 360}, ${sat + 5}%, 45%)`,
-      `hsl(${(hue + 80) % 360}, ${sat}%, 60%)`,
-      `hsl(${(hue + 180) % 360}, ${sat + 15}%, 50%)`,
-    ],
-  };
-}
-
-/** Flow field algorithm */
-function flowField(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  rng: () => number,
-  palette: ReturnType<typeof generatePalette>
-) {
-  ctx.fillStyle = palette.bg;
-  ctx.fillRect(0, 0, w, h);
-
-  const lines = 120 + Math.floor(rng() * 80);
-  const steps = 60 + Math.floor(rng() * 40);
-  const scale = 0.003 + rng() * 0.004;
-  const phaseX = rng() * Math.PI * 2;
-  const phaseY = rng() * Math.PI * 2;
-
-  for (let i = 0; i < lines; i++) {
-    let x = rng() * w;
-    let y = rng() * h;
-    const color = palette.colors[Math.floor(rng() * palette.colors.length)];
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.3 + rng() * 0.4;
-    ctx.lineWidth = 0.5 + rng() * 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-
-    for (let s = 0; s < steps; s++) {
-      const angle =
-        Math.sin(x * scale + phaseX) * Math.cos(y * scale + phaseY) *
-        Math.PI * 2;
-      x += Math.cos(angle) * 2;
-      y += Math.sin(angle) * 2;
-      ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-
-  // Radial glow overlay
-  const gx = rng() * w;
-  const gy = rng() * h;
-  const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, w * 0.4);
-  grad.addColorStop(0, palette.colors[0].replace(')', ', 0.15)').replace('hsl', 'hsla'));
-  grad.addColorStop(1, 'transparent');
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-}
-
-/** Mesh web algorithm */
-function meshWeb(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  rng: () => number,
-  palette: ReturnType<typeof generatePalette>
-) {
-  ctx.fillStyle = palette.bg;
-  ctx.fillRect(0, 0, w, h);
-
-  const pointCount = 50 + Math.floor(rng() * 60);
-  const threshold = Math.min(w, h) * (0.15 + rng() * 0.1);
-  const points = Array.from({ length: pointCount }, () => ({
-    x: rng() * w,
-    y: rng() * h,
-  }));
-
-  // Draw connections
-  for (let i = 0; i < points.length; i++) {
-    for (let j = i + 1; j < points.length; j++) {
-      const dx = points[i].x - points[j].x;
-      const dy = points[i].y - points[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < threshold) {
-        ctx.strokeStyle = palette.colors[i % palette.colors.length];
-        ctx.globalAlpha = 0.15 + (1 - dist / threshold) * 0.4;
-        ctx.lineWidth = 0.5 + (1 - dist / threshold) * 1.5;
-        ctx.beginPath();
-        ctx.moveTo(points[i].x, points[i].y);
-        ctx.lineTo(points[j].x, points[j].y);
-        ctx.stroke();
-      }
-    }
-  }
-
-  // Draw nodes
-  for (const p of points) {
-    ctx.globalAlpha = 0.8;
-    ctx.fillStyle = palette.colors[Math.floor(rng() * palette.colors.length)];
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 2 + rng() * 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-/** Organic waves algorithm */
-function organicWaves(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  rng: () => number,
-  palette: ReturnType<typeof generatePalette>
-) {
-  ctx.fillStyle = palette.bg;
-  ctx.fillRect(0, 0, w, h);
-
-  const layers = 5 + Math.floor(rng() * 4);
-  for (let l = 0; l < layers; l++) {
-    const amplitude = 20 + rng() * 60;
-    const frequency = 0.002 + rng() * 0.006;
-    const phase = rng() * Math.PI * 2;
-    const yBase = (h / (layers + 1)) * (l + 1);
-    const color = palette.colors[l % palette.colors.length];
-
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.4 + rng() * 0.3;
-    ctx.lineWidth = 1 + rng() * 2;
-    ctx.beginPath();
-
-    for (let x = 0; x <= w; x += 2) {
-      const y =
-        yBase +
-        Math.sin(x * frequency + phase) * amplitude +
-        Math.sin(x * frequency * 2.3 + phase * 1.5) * (amplitude * 0.3);
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Fill below
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    ctx.globalAlpha = 0.05 + rng() * 0.08;
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-}
-
-/** Particle bloom algorithm */
-function particleBloom(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  rng: () => number,
-  palette: ReturnType<typeof generatePalette>
-) {
-  ctx.fillStyle = palette.bg;
-  ctx.fillRect(0, 0, w, h);
-
-  const cx = w * (0.3 + rng() * 0.4);
-  const cy = h * (0.3 + rng() * 0.4);
-  const particles = 300 + Math.floor(rng() * 200);
-
-  for (let i = 0; i < particles; i++) {
-    const angle = rng() * Math.PI * 2;
-    const dist = rng() * Math.min(w, h) * 0.5;
-    const x = cx + Math.cos(angle) * dist;
-    const y = cy + Math.sin(angle) * dist;
-    const radius = 1 + rng() * 4;
-    const color = palette.colors[Math.floor(rng() * palette.colors.length)];
-
-    ctx.globalAlpha = 0.2 + rng() * 0.5;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Radial gradient overlay
-  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * 0.4);
-  grad.addColorStop(0, palette.colors[0].replace(')', ', 0.2)').replace('hsl', 'hsla'));
-  grad.addColorStop(1, 'transparent');
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-}
-
-/** Voronoi scatter algorithm */
-function voronoiScatter(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  rng: () => number,
-  palette: ReturnType<typeof generatePalette>
-) {
-  ctx.fillStyle = palette.bg;
-  ctx.fillRect(0, 0, w, h);
-
-  const pointCount = 15 + Math.floor(rng() * 20);
-  const points = Array.from({ length: pointCount }, () => ({
-    x: rng() * w,
-    y: rng() * h,
-    color: palette.colors[Math.floor(rng() * palette.colors.length)],
-  }));
-
-  // Simple pixel-based voronoi (sample every 4px for perf)
-  const step = 4;
-  for (let px = 0; px < w; px += step) {
-    for (let py = 0; py < h; py += step) {
-      let minDist = Infinity;
-      let nearest = points[0];
-      for (const p of points) {
-        const d = (px - p.x) ** 2 + (py - p.y) ** 2;
-        if (d < minDist) {
-          minDist = d;
-          nearest = p;
-        }
-      }
-      ctx.globalAlpha = 0.6;
-      ctx.fillStyle = nearest.color;
-      ctx.fillRect(px, py, step, step);
-    }
-  }
-
-  // Draw nodes
-  for (const p of points) {
-    ctx.globalAlpha = 0.9;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-const algorithms = [flowField, meshWeb, organicWaves, particleBloom, voronoiScatter];
-
-/** Render art on a canvas element */
+/** A small series of prints. Each article keeps its motif at every size. */
 export function renderArt(canvas: HTMLCanvasElement, seed: number) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  const w = canvas.width = Math.round(canvas.clientWidth * dpr);
+  const h = canvas.height = Math.round(canvas.clientHeight * dpr);
+  if (!w || !h) return;
 
-  const dpr = typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1;
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
-
-  const palette = generatePalette(seed);
   const rng = mulberry32(seed);
-  const algoIndex = seed % 5;
-  algorithms[algoIndex](ctx, w, h, rng, palette);
-  ctx.globalAlpha = 1;
-}
-
-/** Render art from a static seed (for content cover art) */
-export function renderStaticArt(canvas: HTMLCanvasElement, artSeed: number) {
-  renderArt(canvas, artSeed);
+  const plum = '#351130';
+  const pink = '#cf1659';
+  const cream = '#ffeba5';
+  const sunset = (top: number, bottom: number) => {
+    const grad = ctx.createLinearGradient(0, top, 0, bottom);
+    grad.addColorStop(0, '#ffce38');
+    grad.addColorStop(.39, '#ff603c');
+    grad.addColorStop(.69, '#ed1f63');
+    grad.addColorStop(1, plum);
+    return grad;
+  };
+  const disc = (x: number, y: number, radius: number, color: string | CanvasGradient) => {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  ctx.fillStyle = sunset(0, h);
+  ctx.fillRect(0, 0, w, h);
+  const x = w * (.33 + rng() * .34);
+  const radius = Math.min(h * .36, w * .29);
+  switch (seed % 6) {
+    case 0:
+      disc(x, h * .49, radius, cream);
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = plum;
+        ctx.fillRect(0, (.42 + i * .05) * h, w, h * (.005 + .004 * i));
+      }
+      break;
+    case 1:
+      ctx.fillStyle = plum;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 6; i++) {
+        disc(x + (i - 2.5) * w * .113, h / 2, radius, sunset(-i * h * .06, (1.36 - i * .08) * h));
+      }
+      break;
+    case 2:
+      disc(x, h * .42, radius, cream);
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 ? plum : pink;
+        ctx.beginPath();
+        ctx.moveTo(0, h * (.38 + .1 * i));
+        ctx.lineTo(w, h * (.12 + .17 * i));
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.fill();
+      }
+      break;
+    case 3:
+      for (let i = 0; i < 7; i++) {
+        const y = h * (.1 + i * .09);
+        disc(x, y + w * .58, w * .58, sunset(y, y + .46 * h));
+      }
+      break;
+    case 4:
+      disc(x, h * .46, radius, cream);
+      for (let i = 0; i < 8; i++) {
+        const left = i * w / 8;
+        const top = h * (.37 + .24 * Math.sin(i * .8));
+        ctx.fillStyle = sunset(h, top);
+        ctx.fillRect(left, top, w / 8 + 1, h - top);
+      }
+      break;
+    case 5:
+      disc(x, h / 2, radius, plum);
+      disc(x + radius * .42, h / 2, radius * .82, sunset(h, 0));
+      break;
+  }
+  const print = ctx.getImageData(0, 0, w, h);
+  for (let i = 0; i < print.data.length; i += 4) {
+    const grain = (rng() - .5) * 25;
+    for (let channel = 0; channel < 3; channel++) print.data[i + channel] += grain;
+  }
+  ctx.putImageData(print, 0, 0);
 }

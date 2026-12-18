@@ -1,19 +1,81 @@
 ---
 title: "Monotonic Constraints for Boosting Models"
 date: 2024-03-01
-description: "When high performance creates non-intuitive models — enforcing domain knowledge without sacrificing accuracy."
+description: "What happens when a higher debt-to-income ratio lowers a risk score? How to set a direction in XGBoost and test what it guarantees."
 tags: ["machine learning", "xgboost", "credit modeling"]
-artSeed: 7
+artSeed: 11
 ---
 
-In credit risk modeling, a model that assigns lower risk to higher debt-to-income ratios is technically possible but practically useless. Monotonic constraints let you encode "more X should mean more Y" directly into gradient-boosted trees.
+Take a single row from a credit risk dataset. Change the debt-to-income ratio from 30% to 31%, leave every other input alone and score it again. Imagine the estimated probability of default falls from 4.2% to 3.8%.
 
-## The Problem
+Somebody reviewing the model is going to ask why. “That's where the tree split” is a perfectly good explanation of how we got the number. It leaves the interesting question open. Should we allow the model to do that?
 
-Boosting models are powerful function approximators. Give them enough trees and they'll find any pattern in the data — including patterns that violate basic domain knowledge.
+## Write down the comparison
 
-## The Fix
+Suppose we decide that for two otherwise identical inputs, the one with the higher debt-to-income ratio must have at least as high a predicted probability of default. That's an increasing monotonic constraint. A flat stretch is fine. Trees are full of them.
 
-XGBoost, LightGBM, and CatBoost all support monotonic constraints. You specify which features should have a monotonically increasing or decreasing relationship with the target, and the algorithm enforces this during tree construction.
+The words *otherwise identical* do a lot of work here. Two groups of people with different ratios may also differ in income, payment history and the products they use. The group with higher ratios could still have a lower average prediction, even if every tree obeys the rule.
 
-The performance hit is usually small. In most cases, you're removing spurious patterns that wouldn't generalize anyway.
+That distinction changes how I would check the model. A chart of average scores by income or debt band is useful for understanding the portfolio. To test this rule I need to score the same row several times.
+
+## Set the direction once
+
+Suppose the training data has two columns, debt-to-income ratio followed by length of credit history. The label is 1 for default. With the [XGBoost Python interface](https://xgboost.readthedocs.io/en/stable/tutorials/monotonic.html), I can tie the rule to a feature name and leave the other feature free.
+
+A value of 1 means increasing, -1 means decreasing and 0 leaves the feature unconstrained. If the label were 1 for repayment, I'd have to reverse the sign. This is a surprisingly easy mistake to make when reusing a training script.
+
+## Test the promise
+
+I generated 12,000 synthetic applications where the underlying probability of default increases with the ratio. The labels are random draws from those probabilities, so there is still plenty of room for a tree to fit noise. I trained both models on the same 9,000 rows and scored the remaining 3,000.
+
+To check the shape, I fixed the credit history at 48 months and moved the ratio from 20% to 50% in 300 small steps. The second number printed below counts the steps where predicted risk fell.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_auc_score
+from xgboost import XGBClassifier
+
+rng = np.random.default_rng(42)
+df = pd.DataFrame({
+    "debt_to_income": rng.uniform(.1, .6, 12000),
+    "history_months": rng.integers(1, 121, 12000),
+})
+logit = -3 + 6 * df.debt_to_income - .01 * df.history_months
+df["default"] = rng.binomial(1, 1 / (1 + np.exp(-logit)))
+train, validation = df.iloc[:9000], df.iloc[9000:]
+features = ["debt_to_income", "history_months"]
+
+def compare(rule):
+    model = XGBClassifier(
+        n_estimators=100, max_depth=4, learning_rate=.1,
+        monotone_constraints=rule, random_state=42,
+    )
+    model.fit(train[features], train["default"])
+    risk = model.predict_proba(validation[features])[:, 1]
+    auc = roc_auc_score(validation["default"], risk)
+    grid = np.linspace(.20, .50, 301)
+    probe = pd.DataFrame({"debt_to_income": grid, "history_months": 48})
+    curve = model.predict_proba(probe)[:, 1]
+    print(round(auc, 4), int((np.diff(curve) < -1e-7).sum()))
+
+compare(None)
+compare({"debt_to_income": 1})
+```
+
+| XGBoost 3.2.0 | Validation AUC | Downward steps |
+| --- | ---: | ---: |
+| Unconstrained | 0.7314 | 30 |
+| Increasing ratio | 0.7321 | 0 |
+
+I wouldn't read much into seven ten-thousandths of AUC on one split. But the change from 30 downward steps to zero is exactly what I wanted. In this simulation I know the direction because I wrote the equation that produced the data. With real applications, the direction itself needs a review.
+
+Run that check across a range of histories and around the split points that prompted the review. A passing grid is a useful check on the implementation. It only covers the values you tried.
+
+There is a second test worth doing. Suppose the original application records monthly debt payments and income, and the pipeline calculates both the ratio and disposable income. Increase the payment and run the application through the entire pipeline. Two model inputs now move together. A constraint on the ratio alone gives no guarantee about the result of that experiment.
+
+## Measure what the rule costs
+
+With real observations, compare ranking and calibration on a later period, then [look at the cases where the two disagree](/writing/error-analysis). If the constrained model assigns everyone in a broad band the same risk, check how often defaults actually occur across that band.
+
+The most useful outcome of the review might be a better question. Did we want a guarantee about one column in a training table, or about what happens when a person's monthly payment goes up? I'd want to know that before fitting the next tree.

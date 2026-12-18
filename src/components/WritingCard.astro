@@ -1,6 +1,5 @@
 ---
 import ArtCanvas from './ArtCanvas.astro';
-
 interface Props {
   slug: string;
   title: string;
@@ -8,37 +7,16 @@ interface Props {
   date: Date;
   artSeed: number;
   readingTime: string;
-  featured?: boolean;
 }
-
-const { slug, title, description, date, artSeed, readingTime, featured = false } = Astro.props;
-const dateStr = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const { slug, title, description, date, artSeed, readingTime } = Astro.props;
+const dateStr = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 ---
-
-{featured ? (
-  <a href={`/writing/${slug}`} class="block no-underline group">
-    <div class="overflow-hidden grid grid-cols-1 md:grid-cols-2">
-      <div class="aspect-[4/3] md:aspect-auto">
-        <ArtCanvas id={`art-featured-${slug}`} staticSeed={artSeed} class="w-full h-full" />
-      </div>
-      <div class="py-5 md:py-0 md:pl-8 flex flex-col justify-center">
-        <div class="text-xs text-ink-muted mb-2">{dateStr} · {readingTime}</div>
-        <h3 class="font-serif text-[19px] text-ink group-hover:text-accent transition-colors mb-2">{title}</h3>
-        <p class="text-sm text-ink-muted leading-relaxed">{description}</p>
-      </div>
-    </div>
-  </a>
-) : (
-  <a href={`/writing/${slug}`} class="block no-underline group">
-    <div class="overflow-hidden">
-      <div class="aspect-[16/9]">
-        <ArtCanvas id={`art-${slug}`} staticSeed={artSeed} class="w-full h-full" />
-      </div>
-      <div class="pt-4">
-        <div class="text-xs text-ink-muted mb-1.5">{dateStr} · {readingTime}</div>
-        <h3 class="font-serif text-[19px] text-ink group-hover:text-accent transition-colors mb-1.5">{title}</h3>
-        <p class="text-sm text-ink-muted leading-relaxed">{description}</p>
-      </div>
-    </div>
-  </a>
-)}
+<a href={`/writing/${slug}`} class="entry">
+  <div class="thumbnail"><ArtCanvas id={`art-${slug}`} staticSeed={artSeed} /></div>
+  <div class="entry-copy">
+    <div class="meta"><time datetime={date.toISOString()}>{dateStr}</time> / {readingTime}</div>
+    <h3>{title}</h3>
+    <p>{description}</p>
+  </div>
+  <span class="open" aria-hidden="true">↗</span>
+</a>

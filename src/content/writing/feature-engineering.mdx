@@ -1,0 +1,87 @@
+---
+title: "Feature Engineering With Ten Extra Columns"
+date: 2026-12-18T00:01:00Z
+description: "Five features from the FICO challenge give us ten possible pairwise products. I tested what they add to a simple ranking model."
+tags: ["feature engineering", "tabular data"]
+artSeed: 44
+---
+
+One of the things I like about machine learning is how easy it is to find another experiment to run. While looking through [ATOM's feature engineering tools](https://tvdboom.github.io/ATOM/v4.9/user_guide/feature_engineering/), I came across two different ways of generating features.
+
+With **deep feature synthesis** you choose operations and let the software work through combinations of columns. With **genetic feature generation** you start with a population of expressions, score them and use the more successful ones to build the next generation. A product of two columns might survive long enough to become part of a much larger expression.
+
+Before trying a whole population of expressions, I wanted to answer a smaller question. Would I keep even the first ten?
+
+## Start with something the model can't do
+
+In [an earlier error analysis](https://anilkumarpanda.github.io/ErrorAnalysis/) I used five features from the FICO home equity line of credit challenge. Two of them describe revolving credit usage and the average age of accounts on file.
+
+Imagine two people using the same fraction of their available revolving credit. One has a short history and the other has a long one. Should the same increase in usage move their scores by the same amount?
+
+A linear model with a separate weight for each column has to say yes. Add the product of usage and history, and the slope for usage can now change with the length of the history. The extra column gives the model a very specific freedom.
+
+With five columns there are ten distinct pairs. I generated all ten products directly in Python. That makes the search small enough to inspect and isolates one operation from the much larger set ATOM offers.
+
+## An awkward detail in the data
+
+The [copy of the FICO data used here](https://github.com/chriskhanhtran/fico-default-risk/blob/master/data/heloc_dataset_v1.csv) has 10,459 rows. In 588 of them, all five of the selected fields contain negative codes. Multiplying two of those codes can turn a pair of missing values into a perfectly convincing positive feature.
+
+I removed exact duplicate rows, treated negative codes in these fields as missing and dropped rows with none of the five measurements available. That left 9,870 rows. The results below say nothing about how to score the excluded cases.
+
+In each fold I filled remaining gaps with training medians and standardised the columns using that fold's training data. I fitted two least-squares models to a binary target and used their outputs as ranking scores. They can fall outside the range from zero to one, so I wouldn't use them as probabilities.
+
+## The extra columns won three times
+
+| Held-out fold | Five inputs | With products |
+| --- | ---: | ---: |
+| 1 | 0.80906 | 0.80687 |
+| 2 | 0.77676 | 0.77866 |
+| 3 | 0.79755 | 0.79806 |
+| 4 | 0.79987 | 0.79841 |
+| 5 | 0.78233 | 0.78254 |
+| **Mean ROC AUC** | **0.79311** | **0.79291** |
+
+If I had stopped at fold two I could have written a perfectly plausible story about the value of interactions. Look at fold one. The loss there alone is larger than the gain in fold two. Counting wins misses the size of each change.
+
+I'd keep the five features for this model. The difference in the averages is tiny and the direction varies. This comparison gives me little reason to maintain ten extra columns. It leaves open what a different operation or a different model could do.
+
+## Try the comparison
+
+Save the linked CSV as `heloc.csv`. Both models use exactly the same held-out rows. The rank calculation gives half credit for ties.
+
+```python
+import numpy as np
+import pandas as pd
+from itertools import combinations
+
+df = pd.read_csv("heloc.csv").drop_duplicates()
+X = df[["ExternalRiskEstimate", "NumSatisfactoryTrades",
+        "AverageMInFile", "MSinceMostRecentInqexcl7days",
+        "NetFractionRevolvingBurden"]]
+X = X.mask(X < 0).dropna(how="all")
+y = (df.loc[X.index, "RiskPerformance"] == "Bad").to_numpy()
+
+def auc(features, train, test):
+    A = np.column_stack([np.ones(len(y)), features])
+    w = np.linalg.lstsq(A[train], y[train], rcond=None)[0]
+    ranks = pd.Series(A[test] @ w).rank()
+    n = y[test].sum()
+    wins = ranks[y[test]].sum() - n * (n + 1) / 2
+    return wins / (n * (len(test) - n))
+
+order = np.random.default_rng(42).permutation(len(y))
+scores = []
+for test in np.array_split(order, 5):
+    train = np.setdiff1d(order, test)
+    filled = X.fillna(X.iloc[train].median())
+    ref = filled.iloc[train]
+    Z = (filled - ref.mean()) / ref.std()
+    pairs = [Z[a] * Z[b] for a, b in combinations(Z, 2)]
+    both = np.column_stack([Z, *pairs])
+    scores.append([auc(Z, train, test), auc(both, train, test)])
+
+print(np.round(scores, 5))
+print(np.mean(scores, axis=0))
+```
+
+The next experiment I'd run is to add flags for the missing fields. Filling a gap with the median makes a customer with no recorded value look exactly like a customer in the middle of the distribution. Before asking a genetic algorithm to find a clever formula, I'd like to give the model that distinction back.

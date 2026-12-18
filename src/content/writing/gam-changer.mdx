@@ -1,0 +1,68 @@
+---
+title: "Should You Edit That Curve With GAM Changer?"
+date: 2026-12-18
+description: "An Explainable Boosting Machine learns a surprising dip in a sparse age group. What would it take to justify an edit?"
+tags: ["interpretability", "additive models"]
+artSeed: 57
+---
+
+Suppose the last point on a chart looks wrong. The line has been climbing steadily and then, just where the data gets sparse, it falls off a cliff. Somebody in the room asks if you can just draw the line where it ought to be.
+
+With [GAM Changer](https://interpret.ml/gam-changer/), you can. The difficult bit is deciding what to draw, and what evidence would convince you to put the old line back.
+
+## First read the vertical axis
+
+Take a fictional example. We're modelling whether someone will renew a membership. The contribution of age increases up to the 80–89 band, then drops sharply for people aged 90 and over.
+
+An Explainable Boosting Machine, or EBM, can be fitted as a generalised additive model. In a binary classifier with a logit link and no interactions, you add up the intercept and one contribution per feature. The sum is the log odds of renewal. Apply the logistic function to get a probability.
+
+That distinction matters when you pick up the pencil. Here are three invented bins from the age term.
+
+| Age | Members | Contribution |
+| --- | ---: | ---: |
+| 70–79 | 600 | +0.20 |
+| 80–89 | 180 | +0.50 |
+| 90 and over | 20 | −0.30 |
+
+For a member whose intercept and other terms sum to zero, moving the last contribution from −0.30 to +0.50 changes the prediction from about 43% to 62%. For someone whose other terms sum to 2, it moves from 85% to 92%. One small drag on the screen has quite different consequences for two people.
+
+## What happened to those twenty members?
+
+Before changing the model, I'd pull up the renewal dates. Did all twenty have a chance to renew by the time the data was collected? Were memberships transferred to a different plan at age 90? Does the drop recur in earlier years?
+
+If the oldest members moved to a different plan and the new system didn't send back renewal records, the work is in the data pipeline. If the plan really did change, the dip might be telling us something worth keeping.
+
+Suppose we check the records, look at earlier cohorts and agree that the evidence supports a non-decreasing age effect. We still have a choice about the edit.
+
+## Two ways to draw the line
+
+We could leave the first two bins alone and raise the final bin to +0.50. That gives all the authority to the 180 members in the preceding group.
+
+Alternatively, we could pool the two bins, weighting each contribution by its count. The arithmetic is simple. Multiply 0.50 by 180, subtract 0.30 times 20 and divide by 200. The answer is **+0.42**. The last bin moves up substantially and the preceding one comes down a little. The first bin stays at +0.20.
+
+That's the idea behind weighted isotonic regression. It finds a non-decreasing sequence that stays as close as possible to the original scores in weighted squared error. For these three bins you can see exactly which people supplied the evidence for the new line.
+
+[GAM Changer's visual editor](https://arxiv.org/abs/2112.03245) lets you explore a change to the shape. For a repeatable comparison in Python, [InterpretML](https://interpret.ml/docs/python/api/ExplainableBoostingClassifier.html) also provides a post-fit method. Here the input tables are pandas DataFrames with a numeric column called `age`.
+
+```python
+from copy import deepcopy
+from interpret.glassbox import ExplainableBoostingClassifier
+
+original = ExplainableBoostingClassifier(
+    interactions=0, random_state=42
+).fit(X_train, y_train)
+
+edited = deepcopy(original)
+edited.monotonize("age", increasing=True)
+
+before = original.predict_proba(X_valid)[:, 1]
+after = edited.predict_proba(X_valid)[:, 1]
+```
+
+This applies the rule across the fitted age term. It can change other dips too. I disabled interactions because a separate term combining age and membership length could otherwise undo the ordering for some members.
+
+## Keep the old predictions
+
+Take the people whose predictions changed most. In each affected age band, compare the mean prediction before and after the edit with the fraction who actually renewed in a later, untouched cohort. Check the number of people behind each estimate. If a renewal team acts on a threshold, count how many people cross it in each direction.
+
+I'd save the original model, the proposed edit and the reason for it together. When the next cohort arrives, the first chart I'd open would be the one for those last two age bands. Both groups helped pay for that smoother line.

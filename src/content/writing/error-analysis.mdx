@@ -1,24 +1,47 @@
 ---
 title: "Finding Where Your Model Fails"
 date: 2023-11-10
-description: "Looking at misclassified data points and inferring why your model fails on specific subpopulations."
+description: "A model misses 120 cases in one group and 40 in another. Which group should you investigate first?"
 tags: ["error analysis", "tabular data"]
 artSeed: 21
 ---
 
-Every model fails. The question is whether it fails randomly or systematically. If it's systematic, you can fix it. If it's random, you've probably hit the ceiling.
+Open a file containing only the rows your model got wrong and you can learn a lot about individual mistakes. There is one question the file can't answer. How unusual are those mistakes?
 
-## Slice and Dice
+Imagine a model that flags deliveries likely to arrive late. Every morning the operations team calls the flagged customers. A missed delivery means someone waits at home for a parcel that never comes. A false alarm means the team makes an unnecessary call.
 
-Group your errors by feature values. If your model fails disproportionately on customers with short credit histories and high income, that's a subpopulation the model hasn't learned well.
+Let's look at the misses first.
 
-## The Error Analysis Loop
+## Put the other rows back
 
-1. Train your model
-2. Identify misclassified examples
-3. Cluster them by feature similarity
-4. Name each error cluster
-5. Collect more data or engineer features for the worst clusters
-6. Retrain and repeat
+In a made-up month of validation data, the model missed 120 late deliveries on established routes and 40 on new ones. Three out of four misses came from established routes. If you clustered the errors, you might spend the rest of the afternoon studying that group.
 
-This loop is more valuable than hyperparameter tuning. Understanding *where* your model fails teaches you more about the problem than any grid search ever will.
+Now put back the late deliveries the model caught.
+
+| Route | Actually late | Missed | Miss rate |
+| --- | ---: | ---: | ---: |
+| Established | 1,200 | 120 | 10% |
+| New | 100 | 40 | 40% |
+| All | 1,300 | 160 | 12.3% |
+
+Among deliveries that were late, the model missed one in ten on established routes and four in ten on new routes. That's the [false negative rate](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html), calculated at the threshold the team actually uses.
+
+Which group deserves the afternoon? If you could halve the misses in either group at the same cost, the team could reach 60 more customers on established routes or 20 more on new ones. If the company is about to open ten more routes, I'd start with the second group. Both decisions make sense once you have the denominators.
+
+## Find a pair of deliveries
+
+Take one missed late delivery on a new route. Find another late delivery on the same route, around the same time, that the model caught. Pull up the inputs as they looked when the call list was made.
+
+Suppose the first delivery has a historical delay rate of zero. The second has a rate of 18%. When you look up the first route's history, there are no completed trips at all.
+
+There are two ways a route can end up with that zero. It can have a hundred trips that all arrived on time. Or somebody filled in a missing value with zero when the history table failed to match. The model sees an identical number in both cases.
+
+Now you have a hypothesis you can try to break. Split the new routes by whether they had any completed trips at prediction time. If the miss rate is just as high on routes with plenty of history, keep looking. One persuasive example is very easy to find.
+
+## Run the morning again
+
+If the gap holds up, try adding the number of completed trips and keeping an explicit indicator for missing history. Recreate each morning using only information available by then. A route's first trip must never contribute to its own history.
+
+Compare both models on later days you set aside before exploring the errors. If the team can make 50 calls a day, give both models the same 50 slots. For each late delivery the new model catches, check which delivery fell off the list. Count the misses and unnecessary calls by route type again.
+
+That's the file I'd want at the end of the afternoon. Two lists of customers, side by side, showing who would have received a different phone call and why.

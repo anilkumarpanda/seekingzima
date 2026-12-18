@@ -1,4 +1,5 @@
 ---
+import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LabCard from '../../components/LabCard.astro';
 import { getCollection } from 'astro:content';
@@ -9,10 +10,9 @@ const allLab = (await getCollection('lab')).sort(
 ---
 
 <BaseLayout title="Lab — Seeking Zima" description="Projects and experiments.">
-  <div class="max-w-[1040px] mx-auto px-5 sm:px-8 py-14">
-    <h1 class="font-serif text-[40px] text-ink mb-2">Lab</h1>
-    <p class="text-ink-muted mb-10">Projects and experiments I'm building.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+  <div class="wrap">
+    <SectionHeading title="Lab" description="Projects and experiments I'm building." />
+    <div class="projects">
       {allLab.map((project) => (
         <LabCard
           slug={project.id}
@@ -21,8 +21,6 @@ const allLab = (await getCollection('lab')).sort(
           status={project.data.status}
           tech={project.data.tech}
           artSeed={project.data.artSeed}
-          demoUrl={project.data.demoUrl}
-          githubUrl={project.data.githubUrl}
         />
       ))}
     </div>

@@ -2,7 +2,7 @@
 
 Personal portfolio site for [Anilkumar Panda](https://anilpanda.com).
 
-Built with Astro, Tailwind CSS, and MDX. Every page features unique generative art seeded by visitor entropy.
+Built with Astro, Tailwind CSS, and MDX. The Tokyo Tōji print is in `public/images/tokyo-toji.webp`. Writing and Lab covers use a fixed seed per entry. The About page generates a new composition on each visit.
 
 ## Adding Content
 
